@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SubliSil | Presupuestador &amp; Calculadora de Costos</title>
+
+  <!-- PWA & Mobile App Metadata -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SubliSil">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              cyan: '#06b6d4',
+              magenta: '#ec4899',
+              yellow: '#f59e0b',
+              ink: '#0f172a',
+              surface: '#f8fafc',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .cmyk-bar {
+      background: linear-gradient(90deg, #06b6d4 0%, #ec4899 45%, #f59e0b 80%, #1e293b 100%);
+    }
+    .studio-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+    .pb-safe {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+    /* Evitar que el badge flotante de Netlify tape la barra de acciones móvil */
+    #nl-badge-frame,
+    iframe[title="Powered by Netlify"] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-pink-100 selection:text-pink-900 pb-24 lg:pb-0">
+
+  <!-- Top CMYK Studio Accent -->
+  <div class="h-1.5 w-full cmyk-bar sticky top-0 z-50"></div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-1.5 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-pink-500 to-amber-500 p-0.5 shadow-sm shrink-0">
+            <div class="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center text-white font-extrabold text-base sm:text-lg tracking-tighter">
+              S<span class="text-cyan-400">S</span>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900">SubliSil</h1>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-pink-50 text-pink-600 border border-pink-200">
+                Sublimación &amp; DTF
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">Calculadora de Costos y Presupuestos Personalizados</p>
+          </div>
+        </div>
+        <button type="button" id="btn-install-mobile" onclick="handleInstallOrDownloadClick()" class="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-[11px] font-bold shadow-sm transition-all">
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span class="install-btn-label">Instalar App</span>
+        </button>
+      </div>
+
+      <!-- Navigation Tabs & Install Button -->
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <nav class="grid grid-cols-3 sm:flex bg-slate-100 p-1 rounded-xl border border-slate-200/80 w-full sm:w-auto" role="tablist">
+          <button onclick="switchTab('builder')" id="tab-builder" class="py-2 sm:py-1.5 px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm font-bold sm:font-semibold transition-all bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5">
+            Presupuestar
+          </button>
+          <button onclick="switchTab('catalog')" id="tab-catalog" class="py-2 sm:py-1.5 px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm font-bold sm:font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+            Catálogo
+          </button>
+          <button onclick="switchTab('history')" id="tab-history" class="py-2 sm:py-1.5 px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm font-bold sm:font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5">
+            <span>Historial</span>
+            <span id="history-badge" class="px-1.5 py-0.2 bg-slate-200 text-slate-700 rounded-full text-[10px]">0</span>
+          </button>
+        </nav>
+
+        <button type="button" id="btn-install-desktop" onclick="handleInstallOrDownloadClick()" title="Instalar app en tu celular o descargar copia HTML" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold shadow-sm transition-all shrink-0">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span class="install-btn-label">Instalar App</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: PRESUPUESTADOR DINÁMICO (BUILDER)                             -->
+    <!-- ===================================================================== -->
+    <div id="view-builder" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN (7 cols): Selección rápida de Productos, Combos y Extras -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Cliente & Datos Rápidos del Pedido -->
+        <section class="studio-card rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+              Datos del Cliente / Pedido
+            </h2>
+            <button onclick="resetCurrentQuote()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition-colors flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-rose-50">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+              Limpiar presupuesto
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre del Cliente (Opcional)</label>
+              <input type="text" id="quote-client" oninput="updateQuoteMeta()" placeholder="Ej: Camila / Egresados 2026" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:bg-white transition-all">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Validez del Presupuesto</label>
+              <select id="quote-validity" onchange="updateQuoteMeta()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:bg-white transition-all">
+                <option value="7 días">Válido por 7 días</option>
+                <option value="10 días">Válido por 10 días</option>
+                <option value="15 días" selected="">Válido por 15 días</option>
+                <option value="48 horas (precio promocional)">Válido por 48 hs (Promo)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Combos & Promociones Rápidas -->
+        <section class="studio-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+                Combos &amp; Promos Listas
+              </h2>
+              <p class="text-xs text-slate-400">Agregá paquetes con descuento automático al presupuesto</p>
+            </div>
+            <button onclick="switchTab('catalog')" class="text-xs font-semibold text-pink-600 hover:text-pink-700 bg-pink-50 hover:bg-pink-100 px-2.5 py-1.5 rounded-lg transition-colors">
+              + Crear Combo
+            </button>
+          </div>
+
+          <div id="builder-combos-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- Catálogo de Productos para Sumar/Restar -->
+        <section class="studio-card rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                Productos Individuales
+              </h2>
+              <p class="text-xs text-slate-400">Sumá cantidades o ajustá el margen (%) en cada producto</p>
+            </div>
+            <div class="relative w-full sm:w-52">
+              <input type="text" id="product-search" oninput="renderBuilderProducts()" placeholder="Buscar producto..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500">
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+          </div>
+
+          <div id="builder-products-list" class="space-y-3"></div>
+        </section>
+
+        <!-- Ajustes Globales, Costos Adicionales y Seña -->
+        <section class="studio-card rounded-2xl p-4 sm:p-5">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2 mb-4">
+            <span class="w-2 h-2 rounded-full bg-slate-800"></span>
+            Ajustes de Ganancia, Extras y Seña
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Ajuste Global de Ganancia -->
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-bold text-slate-700">Multiplicador / Ajuste Margen</label>
+                <span id="global-margin-badge" class="text-xs font-extrabold text-cyan-700 bg-cyan-100 px-2 py-0.5 rounded-md">Individual</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mb-2.5">Aplicá un % de ganancia uniforme a todo el pedido actual o dejalo por producto.</p>
+              <div class="flex items-center gap-2">
+                <input type="number" id="global-margin-input" placeholder="Ej: 100" min="0" max="1000" class="w-24 px-2.5 py-1.5 text-sm font-semibold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                <span class="text-xs font-bold text-slate-500">%</span>
+                <button onclick="applyGlobalMargin()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors">
+                  Aplicar a todos
+                </button>
+              </div>
+            </div>
+
+            <!-- Descuento Especial Extra -->
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 transition-all" id="discount-card-container">
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="discount-enabled-toggle" class="text-xs font-bold text-slate-700 cursor-pointer select-none">Aplicar descuento</label>
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <span id="discount-toggle-label" class="text-[11px] font-bold text-slate-400">No</span>
+                  <div class="relative inline-flex items-center">
+                    <input type="checkbox" id="discount-enabled-toggle" onchange="toggleDiscountSection()" class="sr-only peer">
+                    <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-emerald-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                  </div>
+                </label>
+              </div>
+              <p id="discount-helper-text" class="text-[11px] text-slate-500 mb-2.5">Sin descuento aplicado. Activá el interruptor para bonificar el total.</p>
+
+              <div id="discount-controls-wrapper" class="hidden space-y-2 pt-1 border-t border-slate-200/70">
+                <div class="flex items-center gap-2">
+                  <input type="number" id="extra-discount-pct" value="10" min="0" max="90" oninput="recalculateAll()" class="w-24 px-2.5 py-1.5 text-sm font-semibold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                  <span class="text-xs font-bold text-slate-500">% OFF</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="setQuickDiscount(5)" class="text-[11px] font-semibold bg-emerald-100 text-emerald-700 hover:bg-emerald-200 px-2 py-1 rounded-lg transition-colors">5%</button>
+                  <button type="button" onclick="setQuickDiscount(10)" class="text-[11px] font-semibold bg-emerald-100 text-emerald-700 hover:bg-emerald-200 px-2 py-1 rounded-lg transition-colors">10%</button>
+                  <button type="button" onclick="setQuickDiscount(15)" class="text-[11px] font-semibold bg-emerald-100 text-emerald-700 hover:bg-emerald-200 px-2 py-1 rounded-lg transition-colors">15%</button>
+                  <button type="button" onclick="setQuickDiscount(20)" class="text-[11px] font-semibold bg-emerald-100 text-emerald-700 hover:bg-emerald-200 px-2 py-1 rounded-lg transition-colors">20%</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Costos Adicionales (Packaging, Diseño, Envío) -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Costo Extra: Packaging / Diseño ($ ARS)</label>
+              <div class="relative">
+                <span class="absolute left-3 top-2 text-slate-400 text-sm font-semibold">$</span>
+                <input type="number" id="extra-packaging" value="0" min="0" step="100" oninput="recalculateAll()" class="w-full pl-7 pr-3 py-1.5 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Bolsas, cajas, vectorizado complejo, etc.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Costo de Envío / Cadetería ($ ARS)</label>
+              <div class="relative">
+                <span class="absolute left-3 top-2 text-slate-400 text-sm font-semibold">$</span>
+                <input type="number" id="extra-shipping" value="0" min="0" step="100" oninput="recalculateAll()" class="w-full pl-7 pr-3 py-1.5 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Se suma directo al precio final sin margen extra.</p>
+            </div>
+          </div>
+
+          <!-- Configuración de Seña -->
+          <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <input type="checkbox" id="include-deposit" checked="" onchange="recalculateAll()" class="w-4 h-4 rounded text-pink-600 focus:ring-pink-500 border-slate-300">
+              <label for="include-deposit" class="text-xs font-semibold text-slate-700">Incluir cálculo de Seña sugerida para iniciar trabajo:</label>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="deposit-pct" onchange="recalculateAll()" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none">
+                <option value="50" selected="">50% de seña</option>
+                <option value="30">30% de seña</option>
+                <option value="60">60% de seña</option>
+                <option value="100">100% adelantado</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN (5 cols): Resumen Financiero en Vivo & Generador WhatsApp -->
+      <div id="mobile-summary-anchor" class="lg:col-span-5 lg:sticky lg:top-24 space-y-5 scroll-mt-28">
+
+        <!-- Tarjeta de Resumen en Tiempo Real -->
+        <section class="studio-card rounded-2xl overflow-hidden border-slate-200 shadow-lg">
+          <div class="bg-slate-900 text-white p-5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Resumen del Presupuesto</span>
+              <span id="summary-items-count" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full font-medium">0 ítems</span>
+            </div>
+            <div class="flex items-baseline justify-between mt-2">
+              <span class="text-sm text-slate-300 font-medium">Precio Final Cliente:</span>
+              <span id="summary-final-price" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">$0</span>
+            </div>
+            <div id="summary-deposit-row" class="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between text-xs hidden">
+              <span class="text-slate-400">Seña para confirmar (<span id="summary-deposit-pct-label">50%</span>):</span>
+              <span id="summary-deposit-amount" class="font-bold text-amber-400 text-sm">$0</span>
+            </div>
+          </div>
+
+          <!-- Desglose Interno de Rentabilidad -->
+          <div class="p-4 sm:p-5 bg-white space-y-3">
+            <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
+              <span>Análisis Interno SubliSil</span>
+              <span id="summary-roi-badge" class="text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md font-extrabold">Ganancia: 0%</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span class="block text-[11px] font-medium text-slate-500">Costo Producción</span>
+                <span id="summary-total-cost" class="text-base font-extrabold text-slate-800">$0</span>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+                <span class="block text-[11px] font-medium text-emerald-700">Ganancia Neta Est.</span>
+                <span id="summary-net-profit" class="text-base font-extrabold text-emerald-700">$0</span>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-600">
+                <span>Subtotal Productos &amp; Combos:</span>
+                <span id="summary-subtotal" class="font-semibold">$0</span>
+              </div>
+              <div id="summary-discount-row" class="hidden flex justify-between text-emerald-600 font-medium">
+                <span>Descuentos aplicados:</span>
+                <span id="summary-discount-amount">-$0</span>
+              </div>
+              <div id="summary-extras-row" class="hidden flex justify-between text-slate-600">
+                <span>Extras (Packaging / Envío):</span>
+                <span id="summary-extras-amount">$0</span>
+              </div>
+            </div>
+
+            <div id="selected-items-mini-list" class="pt-2 border-t border-slate-100 max-h-40 overflow-y-auto space-y-1.5">
+              <p class="text-xs text-slate-400 italic text-center py-2">Aún no agregaste productos al presupuesto.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Vista Previa y Botón Copiar para WhatsApp -->
+        <section class="studio-card rounded-2xl p-4 sm:p-5 border-emerald-200/80 bg-gradient-to-b from-white to-emerald-50/20">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"></path></svg>
+              Mensaje Listo para WhatsApp
+            </h3>
+            <span class="text-[11px] font-medium text-slate-500">11 3125 3492</span>
+          </div>
+
+          <textarea id="whatsapp-preview" readonly="" rows="9" class="w-full p-3 text-xs font-mono bg-slate-900 text-slate-100 rounded-xl border border-slate-700 focus:outline-none resize-none leading-relaxed"></textarea>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+            <button onclick="copyWhatsAppMessage()" id="btn-copy-wsp" class="sm:col-span-2 w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+              <span>Copiar Presupuesto para WhatsApp</span>
+            </button>
+
+            <button onclick="saveQuoteToHistory()" class="py-2.5 px-3 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+              Guardar en Historial
+            </button>
+
+            <a id="btn-direct-wsp" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5">
+              <span>Abrir WhatsApp Web</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+            </a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: GESTIÓN DE CATÁLOGO Y COMBOS                                  -->
+    <!-- ===================================================================== -->
+    <div id="view-catalog" class="space-y-8 hidden">
+
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Catálogo Base y Configuración de Combos</h2>
+          <p class="text-xs text-slate-500">Todos los cambios en costos, márgenes y combos se guardan automáticamente en tu dispositivo.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="downloadStandaloneApp()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition-colors">
+            Descargar copia .HTML
+          </button>
+          <button onclick="resetDefaultCatalog()" class="text-xs font-semibold text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-3 py-2 rounded-xl transition-colors">
+            Restaurar valores iniciales
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Gestión de Productos Base (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="studio-card rounded-2xl p-5">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 mb-4 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span>
+              Agregar Nuevo Producto al Catálogo
+            </h3>
+
+            <form onsubmit="handleAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-5">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre del Producto</label>
+                <input type="text" id="new-prod-name" required="" placeholder="Ej: Jarro Térmico Sublimado" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Costo Base ($)</label>
+                <input type="number" id="new-prod-cost" required="" min="1" step="50" placeholder="3500" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Ganancia %</label>
+                <input type="number" id="new-prod-margin" required="" min="0" max="1000" value="100" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+              </div>
+              <div class="sm:col-span-2 flex items-end">
+                <button type="submit" class="w-full py-2 px-3 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-sm rounded-xl transition-colors shadow-sm">
+                  + Agregar
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="studio-card rounded-2xl p-5">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 mb-3">Productos Guardados (Editables en vivo)</h3>
+            <div id="catalog-admin-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Gestión de Combos & Promociones (5 cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="studio-card rounded-2xl p-5 border-pink-200/70">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-pink-700 mb-4 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
+              Crear Nuevo Combo / Pack Promo
+            </h3>
+
+            <form onsubmit="handleAddCombo(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre del Combo</label>
+                <input type="text" id="new-combo-name" required="" placeholder="Ej: Combo Egresados (Remera + Gorra)" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-pink-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Seleccioná qué incluye este combo:</label>
+                <div id="combo-builder-checkboxes" class="max-h-44 overflow-y-auto p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2"></div>
+              </div>
+
+              <div id="new-combo-discount-box" class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 transition-all">
+                <div class="flex items-center justify-between">
+                  <label for="new-combo-discount-toggle" class="text-xs font-bold text-slate-700 cursor-pointer select-none">Aplicar descuento al combo</label>
+                  <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <span id="new-combo-discount-label" class="text-[11px] font-bold text-slate-400">No (Precio lista)</span>
+                    <div class="relative inline-flex items-center">
+                      <input type="checkbox" id="new-combo-discount-toggle" onchange="toggleNewComboDiscount()" class="sr-only peer">
+                      <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-pink-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-pink-600"></div>
+                    </div>
+                  </label>
+                </div>
+
+                <div id="new-combo-discount-controls" class="hidden mt-2.5 pt-2.5 border-t border-pink-200/60 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="text-xs font-semibold text-slate-600">Descuento del Combo (%)</label>
+                    <div class="flex items-center gap-1.5">
+                      <input type="number" id="new-combo-discount" min="0" max="80" value="10" class="w-20 px-2.5 py-1.5 text-sm font-bold text-center bg-white border border-pink-300 rounded-xl focus:ring-2 focus:ring-pink-500 focus:outline-none">
+                      <span class="text-xs font-extrabold text-pink-700">%</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="setNewComboQuickDiscount(5)" class="text-[11px] font-semibold bg-pink-100 text-pink-700 hover:bg-pink-200 px-2 py-1 rounded-lg transition-colors">5%</button>
+                    <button type="button" onclick="setNewComboQuickDiscount(10)" class="text-[11px] font-semibold bg-pink-100 text-pink-700 hover:bg-pink-200 px-2 py-1 rounded-lg transition-colors">10%</button>
+                    <button type="button" onclick="setNewComboQuickDiscount(15)" class="text-[11px] font-semibold bg-pink-100 text-pink-700 hover:bg-pink-200 px-2 py-1 rounded-lg transition-colors">15%</button>
+                    <button type="button" onclick="setNewComboQuickDiscount(20)" class="text-[11px] font-semibold bg-pink-100 text-pink-700 hover:bg-pink-200 px-2 py-1 rounded-lg transition-colors">20%</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-1">
+                <button type="submit" class="w-full py-2.5 px-4 bg-pink-600 hover:bg-pink-700 text-white font-bold text-sm rounded-xl transition-colors shadow-sm">
+                  Guardar Combo
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="studio-card rounded-2xl p-5">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 mb-3">Combos Activos</h3>
+            <div id="combos-admin-list" class="space-y-3"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: HISTORIAL DE PRESUPUESTOS GUARDADOS                           -->
+    <!-- ===================================================================== -->
+    <div id="view-history" class="space-y-5 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Historial Rápido de Presupuestos</h2>
+          <p class="text-xs text-slate-500">Recuperá presupuestos armados anteriormente para editarlos o volver a copiar el mensaje.</p>
+        </div>
+        <button onclick="clearHistory()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 transition-colors">
+          Vaciar Historial
+        </button>
+      </div>
+
+      <div id="history-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+  </main>
+
+  <!-- Barra Flotante Inferior Exclusiva para Móvil / Tablet -->
+  <div id="mobile-sticky-bar" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md text-white border-t border-slate-800 px-3 pt-2.5 pb-safe shadow-[0_-8px_25px_-5px_rgba(15,23,42,0.35)]">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2.5">
+      <button type="button" onclick="scrollToSummary()" class="text-left min-w-0 flex-1 active:opacity-80">
+        <div class="flex items-center gap-1.5">
+          <span id="mobile-bar-items" class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">0 ítems</span>
+          <span class="text-slate-600">•</span>
+          <span id="mobile-bar-profit" class="text-[10px] font-bold text-emerald-400 truncate">Ganancia: $0</span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="mobile-bar-total" class="text-xl font-extrabold tracking-tight text-white">$0</span>
+          <span class="text-[10px] text-slate-400 underline">Ver detalle</span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="scrollToSummary()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-bold text-slate-200 border border-slate-700 transition-all">
+          Resumen
+        </button>
+        <button type="button" onclick="copyWhatsAppMessage()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-xs font-extrabold text-white shadow-md shadow-emerald-600/30 flex items-center gap-1.5 transition-all">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+          <span>Copiar WSP</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Instalar App en el Celular (PWA + Respaldo HTML) -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) closeInstallModal()">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 via-pink-500 to-amber-500 p-0.5 shrink-0">
+            <div class="w-full h-full bg-slate-900 rounded-[6px] flex items-center justify-center text-white font-extrabold text-xs">
+              S<span class="text-cyan-400">S</span>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold">Instalar SubliSil en tu celular</h3>
+            <p class="text-[11px] text-slate-400">Usala como app con ícono propio y sin internet</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeInstallModal()" class="p-1.5 text-slate-400 hover:text-white rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="install-modal-instructions" class="text-xs text-slate-600 space-y-2.5 leading-relaxed"></div>
+
+        <div class="pt-3 border-t border-slate-100 flex flex-col gap-2">
+          <button type="button" onclick="downloadStandaloneApp()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            <span>Descargar copia como archivo .HTML</span>
+          </button>
+          <button type="button" onclick="closeInstallModal()" class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-colors">
+            Entendido
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-24 lg:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex justify-center sm:justify-end">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs sm:text-sm font-semibold max-w-full">
+      <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toast-message" class="truncate">Acción completada</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ESTADO INICIAL Y DATOS PRECARGADOS PARA SUBLISIL
+    // =========================================================================
+    const STORAGE_KEYS = {
+      PRODUCTS: 'sublisil_products_v2',
+      COMBOS: 'sublisil_combos_v2',
+      HISTORY: 'sublisil_history_v2',
+      CURRENT_QUOTE: 'sublisil_current_quote_v2'
+    };
+
+    const DEFAULT_PRODUCTS = [
+      { "id": "p1", "name": "Set (toalla, servilleta, individual)", "cost": 2500, "margin": 60, "category": "Jardín / Escolar" },
+      { "id": "p2", "name": "Taza", "cost": 1300, "margin": 60, "category": "Bazar" },
+      { "id": "p3", "name": "Tupper", "cost": 1600, "margin": 60, "category": "Jardín / Escolar" },
+      { "id": "p4", "name": "Botellita", "cost": 6500, "margin": 60, "category": "Jardín / Escolar" },
+      { "id": "p5", "name": "Mochila", "cost": 4300, "margin": 60, "category": "Jardín / Escolar" },
+      { "id": "p6", "name": "Pechera talle 2 al 8", "cost": 5500, "margin": 60, "category": "Indumentaria" },
+      { "id": "p7", "name": "Pechera talle 10 al 14", "cost": 6000, "margin": 60, "category": "Indumentaria" }
+    ];
+
+    const DEFAULT_COMBOS = [
+      {
+        "id": "c1",
+        "name": "Combo Jardín Completo (Set + Taza + Tupper)",
+        "discountPct": 12,
+        "items": [
+          { "productId": "p1", "qty": 1 },
+          { "productId": "p2", "qty": 1 },
+          { "productId": "p3", "qty": 1 }
+        ]
+      },
+      {
+        "id": "c2",
+        "name": "Combo Vuelta al Cole Plus (Mochila + Botellita + Set)",
+        "discountPct": 15,
+        "items": [
+          { "productId": "p5", "qty": 1 },
+          { "productId": "p4", "qty": 1 },
+          { "productId": "p1", "qty": 1 }
+        ]
+      },
+      {
+        "id": "c3",
+        "name": "Combo Escolar con Pechera (Pechera 2-8 + Taza + Tupper)",
+        "discountPct": 10,
+        "items": [
+          { "productId": "p6", "qty": 1 },
+          { "productId": "p2", "qty": 1 },
+          { "productId": "p3", "qty": 1 }
+        ]
+      }
+    ];
+
+    let products = [];
+    let combos = [];
+    let historyList = [];
+    let currentQuote = {
+      clientName: '',
+      validity: '15 días',
+      productQuantities: {},
+      comboQuantities: {},
+      discountEnabled: false,
+      extraDiscountPct: 10,
+      extraPackaging: 0,
+      extraShipping: 0,
+      includeDeposit: true,
+      depositPct: 50
+    };
+
+    // =========================================================================
+    // 2. UTILIDADES DE FORMATO Y PERSISTENCIA
+    // =========================================================================
+    function formatARS(amount) {
+      const rounded = Math.round(amount);
+      return '$' + rounded.toLocaleString('es-AR');
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      const iconEl = document.getElementById('toast-icon');
+      if (!toast || !msgEl || !iconEl) return;
+
+      msgEl.textContent = message;
+      iconEl.className = `w-2.5 h-2.5 rounded-full shrink-0 ${type === 'success' ? 'bg-emerald-400' : type === 'info' ? 'bg-cyan-400' : 'bg-amber-400'}`;
+
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2800);
+    }
+
+    function loadState() {
+      try {
+        const savedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+        const savedCombos = localStorage.getItem(STORAGE_KEYS.COMBOS);
+        const savedHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
+        const savedQuote = localStorage.getItem(STORAGE_KEYS.CURRENT_QUOTE);
+
+        products = savedProducts ? JSON.parse(savedProducts) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+        combos = savedCombos ? JSON.parse(savedCombos) : JSON.parse(JSON.stringify(DEFAULT_COMBOS));
+        historyList = savedHistory ? JSON.parse(savedHistory) : [];
+        if (savedQuote) {
+          currentQuote = { ...currentQuote, ...JSON.parse(savedQuote) };
+        }
+      } catch (e) {
+        console.error('Error cargando localStorage:', e);
+        products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+        combos = JSON.parse(JSON.stringify(DEFAULT_COMBOS));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+        localStorage.setItem(STORAGE_KEYS.COMBOS, JSON.stringify(combos));
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(historyList));
+        localStorage.setItem(STORAGE_KEYS.CURRENT_QUOTE, JSON.stringify(currentQuote));
+      } catch (e) {
+        console.error('Error guardando en localStorage:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. CÁLCULOS DE PRECIOS, COMBOS Y RENTABILIDAD
+    // =========================================================================
+    function getProductSellPrice(product) {
+      return product.cost * (1 + (product.margin / 100));
+    }
+
+    function getComboMetrics(combo) {
+      let baseCost = 0;
+      let baseSell = 0;
+      const validItems = [];
+
+      combo.items.forEach(item => {
+        const prod = products.find(p => p.id === item.productId);
+        if (prod && item.qty > 0) {
+          baseCost += prod.cost * item.qty;
+          baseSell += getProductSellPrice(prod) * item.qty;
+          validItems.push(`${item.qty}x ${prod.name.split('(')[0].trim()}`);
+        }
+      });
+
+      const discountAmount = baseSell * (combo.discountPct / 100);
+      const finalSell = Math.max(0, baseSell - discountAmount);
+
+      return {
+        baseCost,
+        baseSell,
+        discountAmount,
+        finalSell,
+        summaryText: validItems.join(' + ')
+      };
+    }
+
+    function recalculateAll() {
+      currentQuote.discountEnabled = document.getElementById('discount-enabled-toggle').checked;
+      currentQuote.extraDiscountPct = parseFloat(document.getElementById('extra-discount-pct').value) || 0;
+      currentQuote.extraPackaging = parseFloat(document.getElementById('extra-packaging').value) || 0;
+      currentQuote.extraShipping = parseFloat(document.getElementById('extra-shipping').value) || 0;
+      currentQuote.includeDeposit = document.getElementById('include-deposit').checked;
+      currentQuote.depositPct = parseFloat(document.getElementById('deposit-pct').value) || 50;
+
+      let totalProductionCost = 0;
+      let grossSubtotal = 0;
+      let comboDiscountTotal = 0;
+      let totalUnits = 0;
+      const summaryLines = [];
+      const miniListHTML = [];
+
+      products.forEach(prod => {
+        const qty = currentQuote.productQuantities[prod.id] || 0;
+        if (qty > 0) {
+          const unitSell = getProductSellPrice(prod);
+          const lineCost = prod.cost * qty;
+          const lineSell = unitSell * qty;
+
+          totalProductionCost += lineCost;
+          grossSubtotal += lineSell;
+          totalUnits += qty;
+
+          summaryLines.push({
+            label: `${qty}x ${prod.name}`,
+            unitPrice: unitSell,
+            total: lineSell,
+            isCombo: false
+          });
+
+          miniListHTML.push(`
+            <div class="flex items-center justify-between text-xs py-1 border-b border-slate-50 last:border-0">
+              <span class="text-slate-700 font-medium truncate pr-2"><strong class="text-slate-900">${qty}x</strong> ${prod.name}</span>
+              <span class="font-bold text-slate-900 shrink-0">${formatARS(lineSell)}</span>
+            </div>
+          `);
+        }
+      });
+
+      combos.forEach(combo => {
+        const qty = currentQuote.comboQuantities[combo.id] || 0;
+        if (qty > 0) {
+          const metrics = getComboMetrics(combo);
+          const lineCost = metrics.baseCost * qty;
+          const lineSell = metrics.finalSell * qty;
+          const lineComboSaved = metrics.discountAmount * qty;
+
+          totalProductionCost += lineCost;
+          grossSubtotal += lineSell;
+          comboDiscountTotal += lineComboSaved;
+          totalUnits += qty;
+
+          summaryLines.push({
+            label: combo.discountPct > 0 ? `${qty}x ${combo.name} (${combo.discountPct}% OFF)` : `${qty}x ${combo.name}`,
+            unitPrice: metrics.finalSell,
+            total: lineSell,
+            isCombo: true
+          });
+
+          miniListHTML.push(`
+            <div class="flex items-center justify-between text-xs py-1 border-b border-slate-50 last:border-0">
+              <span class="text-pink-700 font-medium truncate pr-2"><strong>${qty}x</strong> ${combo.name}</span>
+              <span class="font-bold text-pink-700 shrink-0">${formatARS(lineSell)}</span>
+            </div>
+          `);
+        }
+      });
+
+      const activeDiscountPct = currentQuote.discountEnabled ? currentQuote.extraDiscountPct : 0;
+      const extraDiscountAmount = grossSubtotal * (activeDiscountPct / 100);
+      const totalDiscounts = comboDiscountTotal + extraDiscountAmount;
+
+      const extrasTotal = currentQuote.extraPackaging + currentQuote.extraShipping;
+      totalProductionCost += currentQuote.extraPackaging;
+
+      const finalClientPrice = Math.max(0, grossSubtotal - extraDiscountAmount + extrasTotal);
+      const netProfit = finalClientPrice - totalProductionCost - currentQuote.extraShipping;
+      const realMarginPct = totalProductionCost > 0 ? Math.round((netProfit / totalProductionCost) * 100) : 0;
+
+      const depositAmount = finalClientPrice * (currentQuote.depositPct / 100);
+
+      const itemsText = `${totalUnits} ${totalUnits === 1 ? 'ítem' : 'ítems'}`;
+      document.getElementById('summary-items-count').textContent = itemsText;
+      document.getElementById('summary-final-price').textContent = formatARS(finalClientPrice);
+      document.getElementById('summary-total-cost').textContent = formatARS(totalProductionCost);
+      document.getElementById('summary-net-profit').textContent = formatARS(netProfit);
+      document.getElementById('summary-roi-badge').textContent = `Ganancia: ${realMarginPct}%`;
+      document.getElementById('summary-subtotal').textContent = formatARS(grossSubtotal + comboDiscountTotal);
+
+      const mobItems = document.getElementById('mobile-bar-items');
+      const mobProfit = document.getElementById('mobile-bar-profit');
+      const mobTotal = document.getElementById('mobile-bar-total');
+      if (mobItems) mobItems.textContent = itemsText;
+      if (mobProfit) mobProfit.textContent = `Ganancia: ${formatARS(netProfit)}`;
+      if (mobTotal) mobTotal.textContent = formatARS(finalClientPrice);
+
+      const discountRow = document.getElementById('summary-discount-row');
+      if (totalDiscounts > 0) {
+        discountRow.classList.remove('hidden');
+        document.getElementById('summary-discount-amount').textContent = `-${formatARS(totalDiscounts)}`;
+      } else {
+        discountRow.classList.add('hidden');
+      }
+
+      const extrasRow = document.getElementById('summary-extras-row');
+      if (extrasTotal > 0) {
+        extrasRow.classList.remove('hidden');
+        document.getElementById('summary-extras-amount').textContent = `+${formatARS(extrasTotal)}`;
+      } else {
+        extrasRow.classList.add('hidden');
+      }
+
+      const depositRow = document.getElementById('summary-deposit-row');
+      if (currentQuote.includeDeposit && finalClientPrice > 0) {
+        depositRow.classList.remove('hidden');
+        document.getElementById('summary-deposit-pct-label').textContent = `${currentQuote.depositPct}%`;
+        document.getElementById('summary-deposit-amount').textContent = formatARS(depositAmount);
+      } else {
+        depositRow.classList.add('hidden');
+      }
+
+      const miniListEl = document.getElementById('selected-items-mini-list');
+      if (miniListHTML.length > 0) {
+        miniListEl.innerHTML = miniListHTML.join('');
+      } else {
+        miniListEl.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-2">Aún no agregaste productos al presupuesto.</p>';
+      }
+
+      generateWhatsAppText({
+        summaryLines,
+        grossSubtotal,
+        activeDiscountPct,
+        extraDiscountAmount,
+        extrasTotal,
+        finalClientPrice,
+        depositAmount
+      });
+
+      saveState();
+    }
+
+    // =========================================================================
+    // 4. GENERADOR DE MENSAJE WHATSAPP
+    // =========================================================================
+    function generateWhatsAppText(data) {
+      const clientGreeting = currentQuote.clientName.trim()
+        ? `Hola *${currentQuote.clientName.trim()}*! 👋✨`
+        : `Hola! 👋✨`;
+
+      let lines = [
+        `${clientGreeting}`,
+        `Te paso el presupuesto detallado de *SubliSil* (Sublimación & DTF personalizado):`,
+        ``
+      ];
+
+      if (data.summaryLines.length === 0) {
+        lines.push(`_(Seleccioná productos o combos para armar el detalle)_`);
+      } else {
+        lines.push(`📋 *DETALLE DEL PEDIDO:*`);
+        data.summaryLines.forEach(item => {
+          lines.push(`▪️ ${item.label} — *${formatARS(item.total)}*`);
+        });
+      }
+
+      lines.push(``);
+
+      if (currentQuote.discountEnabled && data.extraDiscountAmount > 0) {
+        lines.push(`💵 Subtotal: ${formatARS(data.grossSubtotal)}`);
+        lines.push(`🏷️ Descuento (${data.activeDiscountPct}%): -${formatARS(data.extraDiscountAmount)}`);
+      }
+
+      if (currentQuote.extraPackaging > 0) {
+        lines.push(`🎀 Packaging / Diseño personalizado: ${formatARS(currentQuote.extraPackaging)}`);
+      }
+
+      if (currentQuote.extraShipping > 0) {
+        lines.push(`🚚 Envío / Entrega: ${formatARS(currentQuote.extraShipping)}`);
+      }
+
+      lines.push(`💰 *TOTAL FINAL: ${formatARS(data.finalClientPrice)}*`);
+
+      if (currentQuote.includeDeposit && data.finalClientPrice > 0) {
+        lines.push(`📌 *Seña para comenzar (${currentQuote.depositPct}%): ${formatARS(data.depositAmount)}*`);
+      }
+
+      lines.push(``);
+      lines.push(`⏳ _Presupuesto válido por ${currentQuote.validity}._`);
+      lines.push(`🎨 _Trabajos 100% personalizados a pedido._`);
+      lines.push(`📲 *SubliSil* | Consultas y pedidos: 11 3125 3492`);
+
+      const finalMessage = lines.join('\n');
+      document.getElementById('whatsapp-preview').value = finalMessage;
+
+      const encoded = encodeURIComponent(finalMessage);
+      document.getElementById('btn-direct-wsp').href = `https://wa.me/?text=${encoded}`;
+    }
+
+    function copyWhatsAppMessage() {
+      const textarea = document.getElementById('whatsapp-preview');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textarea.value).then(() => {
+          showToast('¡Presupuesto copiado! Listo para pegar en WhatsApp');
+        }).catch(() => {
+          document.execCommand('copy');
+          showToast('¡Presupuesto copiado! Listo para pegar en WhatsApp');
+        });
+      } else {
+        document.execCommand('copy');
+        showToast('¡Presupuesto copiado! Listo para pegar en WhatsApp');
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO DE COMPONENTES EN EL BUILDER
+    // =========================================================================
+    function renderBuilderCombos() {
+      const container = document.getElementById('builder-combos-grid');
+      if (combos.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 col-span-2">No hay combos creados aún.</p>`;
+        return;
+      }
+
+      container.innerHTML = combos.map(combo => {
+        const qty = currentQuote.comboQuantities[combo.id] || 0;
+        const metrics = getComboMetrics(combo);
+        const hasDiscount = combo.discountPct > 0;
+        const activeBorder = qty > 0 ? 'border-pink-500 bg-pink-50/40 ring-1 ring-pink-500' : 'border-slate-200 bg-slate-50/60 hover:bg-white';
+
+        return `
+          <div class="p-3.5 rounded-xl border transition-all flex flex-col justify-between ${activeBorder}">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-xs font-extrabold text-slate-800 leading-snug">${combo.name}</h4>
+                ${hasDiscount
+                  ? `<span class="shrink-0 text-[10px] font-extrabold bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full">-${combo.discountPct}%</span>`
+                  : `<span class="shrink-0 text-[10px] font-bold bg-slate-200/80 text-slate-600 px-2 py-0.5 rounded-full">Pack</span>`
+                }
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${metrics.summaryText || 'Configurar ítems en catálogo'}</p>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-slate-200/70 flex items-center justify-between">
+              <div>
+                ${hasDiscount ? `<span class="text-[10px] line-through text-slate-400 block">${formatARS(metrics.baseSell)}</span>` : ''}
+                <span class="text-sm font-extrabold text-slate-900">${formatARS(metrics.finalSell)}</span>
+              </div>
+
+              <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl p-1 shadow-xs">
+                <button onclick="changeComboQty('${combo.id}', -1)" class="w-9 h-9 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100 active:scale-95 font-bold text-lg sm:text-base transition-all">-</button>
+                <span class="w-6 text-center text-xs font-extrabold text-slate-900">${qty}</span>
+                <button onclick="changeComboQty('${combo.id}', 1)" class="w-9 h-9 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center bg-pink-600 hover:bg-pink-700 active:scale-95 text-white font-bold text-lg sm:text-base transition-all">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBuilderProducts() {
+      const container = document.getElementById('builder-products-list');
+      const query = (document.getElementById('product-search').value || '').toLowerCase().trim();
+
+      const filtered = products.filter(p => p.name.toLowerCase().includes(query));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No se encontraron productos con ese nombre.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(prod => {
+        const qty = currentQuote.productQuantities[prod.id] || 0;
+        const unitSell = getProductSellPrice(prod);
+        const unitProfit = unitSell - prod.cost;
+        const isSelected = qty > 0;
+
+        return `
+          <div class="p-3 sm:p-3.5 rounded-xl border transition-all ${isSelected ? 'border-cyan-500 bg-cyan-50/30 shadow-xs' : 'border-slate-200 bg-white hover:border-slate-300'}">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <h4 class="text-sm font-bold text-slate-900 truncate">${prod.name}</h4>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs">
+                  <span class="text-slate-500">Costo: <strong class="text-slate-700">${formatARS(prod.cost)}</strong></span>
+                  <span class="text-emerald-600 font-medium">Ganancia: +${formatARS(unitProfit)}</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                <div class="flex items-center gap-1 bg-slate-100 px-2 py-1.5 sm:py-1 rounded-lg border border-slate-200" title="Porcentaje de ganancia de este producto">
+                  <span class="text-[10px] font-bold text-slate-500">Margen</span>
+                  <input type="number" value="${prod.margin}" min="0" max="1000" onchange="updateProductMargin('${prod.id}', this.value)" class="w-11 text-xs font-extrabold text-center bg-white border border-slate-200 rounded py-0.5 text-cyan-700 focus:outline-none">
+                  <span class="text-[10px] font-bold text-slate-500">%</span>
+                </div>
+
+                <div class="text-right min-w-[68px] sm:min-w-[74px]">
+                  <span class="block text-[10px] text-slate-400 font-medium">Unitario</span>
+                  <span class="text-sm font-extrabold text-slate-900">${formatARS(unitSell)}</span>
+                </div>
+
+                <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                  <button onclick="changeProductQty('${prod.id}', -1)" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-white hover:bg-slate-200 active:scale-95 text-slate-700 font-extrabold text-lg sm:text-base flex items-center justify-center shadow-2xs transition-all">-</button>
+                  <input type="number" min="0" value="${qty}" onchange="setProductQty('${prod.id}', this.value)" class="w-10 text-center text-sm font-extrabold bg-transparent text-slate-900 focus:outline-none">
+                  <button onclick="changeProductQty('${prod.id}', 1)" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-cyan-600 hover:bg-cyan-700 active:scale-95 text-white font-extrabold text-lg sm:text-base flex items-center justify-center shadow-2xs transition-all">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. ACCIONES DE INTERACCIÓN EN EL PRESUPUESTO
+    // =========================================================================
+    function changeProductQty(id, delta) {
+      const current = currentQuote.productQuantities[id] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete currentQuote.productQuantities[id];
+      } else {
+        currentQuote.productQuantities[id] = next;
+      }
+      renderBuilderProducts();
+      recalculateAll();
+    }
+
+    function setProductQty(id, val) {
+      const parsed = Math.max(0, parseInt(val) || 0);
+      if (parsed === 0) {
+        delete currentQuote.productQuantities[id];
+      } else {
+        currentQuote.productQuantities[id] = parsed;
+      }
+      renderBuilderProducts();
+      recalculateAll();
+    }
+
+    function changeComboQty(id, delta) {
+      const current = currentQuote.comboQuantities[id] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete currentQuote.comboQuantities[id];
+      } else {
+        currentQuote.comboQuantities[id] = next;
+      }
+      renderBuilderCombos();
+      recalculateAll();
+    }
+
+    function updateProductMargin(id, newMargin) {
+      const prod = products.find(p => p.id === id);
+      if (prod) {
+        prod.margin = Math.max(0, parseFloat(newMargin) || 0);
+        document.getElementById('global-margin-badge').textContent = 'Individual';
+        renderBuilderProducts();
+        renderBuilderCombos();
+        renderCatalogAdmin();
+        recalculateAll();
+      }
+    }
+
+    function applyGlobalMargin() {
+      const input = document.getElementById('global-margin-input');
+      const val = parseFloat(input.value);
+      if (isNaN(val) || val < 0) {
+        showToast('Ingresá un porcentaje válido (ej: 100)', 'warning');
+        return;
+      }
+      products.forEach(p => p.margin = val);
+      document.getElementById('global-margin-badge').textContent = `${val}% Global`;
+      renderBuilderProducts();
+      renderBuilderCombos();
+      renderCatalogAdmin();
+      recalculateAll();
+      showToast(`Ganancia del ${val}% aplicada a todos los productos`);
+    }
+
+    function updateQuoteMeta() {
+      currentQuote.clientName = document.getElementById('quote-client').value;
+      currentQuote.validity = document.getElementById('quote-validity').value;
+      recalculateAll();
+    }
+
+    function toggleDiscountSection() {
+      const isEnabled = document.getElementById('discount-enabled-toggle').checked;
+      currentQuote.discountEnabled = isEnabled;
+      updateDiscountUIState();
+      recalculateAll();
+    }
+
+    function updateDiscountUIState() {
+      const isEnabled = currentQuote.discountEnabled;
+      const toggleEl = document.getElementById('discount-enabled-toggle');
+      const labelEl = document.getElementById('discount-toggle-label');
+      const helperEl = document.getElementById('discount-helper-text');
+      const wrapperEl = document.getElementById('discount-controls-wrapper');
+      const cardEl = document.getElementById('discount-card-container');
+
+      toggleEl.checked = isEnabled;
+      if (isEnabled) {
+        labelEl.textContent = 'Sí';
+        labelEl.className = 'text-[11px] font-extrabold text-emerald-600';
+        helperEl.textContent = 'Elegí el porcentaje de bonificación sobre el total.';
+        wrapperEl.classList.remove('hidden');
+        cardEl.classList.remove('bg-slate-50', 'border-slate-200/80');
+        cardEl.classList.add('bg-emerald-50/40', 'border-emerald-200');
+      } else {
+        labelEl.textContent = 'No';
+        labelEl.className = 'text-[11px] font-bold text-slate-400';
+        helperEl.textContent = 'Sin descuento aplicado. Activá el interruptor para bonificar el total.';
+        wrapperEl.classList.add('hidden');
+        cardEl.classList.add('bg-slate-50', 'border-slate-200/80');
+        cardEl.classList.remove('bg-emerald-50/40', 'border-emerald-200');
+      }
+    }
+
+    function setQuickDiscount(pct) {
+      document.getElementById('extra-discount-pct').value = pct;
+      if (!currentQuote.discountEnabled) {
+        currentQuote.discountEnabled = true;
+        updateDiscountUIState();
+      }
+      recalculateAll();
+    }
+
+    function resetCurrentQuote() {
+      currentQuote.clientName = '';
+      currentQuote.productQuantities = {};
+      currentQuote.comboQuantities = {};
+      currentQuote.discountEnabled = false;
+      currentQuote.extraDiscountPct = 10;
+      currentQuote.extraPackaging = 0;
+      currentQuote.extraShipping = 0;
+
+      document.getElementById('quote-client').value = '';
+      document.getElementById('extra-discount-pct').value = 10;
+      document.getElementById('extra-packaging').value = 0;
+      document.getElementById('extra-shipping').value = 0;
+      updateDiscountUIState();
+
+      renderBuilderProducts();
+      renderBuilderCombos();
+      recalculateAll();
+      showToast('Presupuesto limpiado', 'info');
+    }
+
+    // =========================================================================
+    // 7. GESTIÓN DE CATÁLOGO Y COMBOS (VISTA 2)
+    // =========================================================================
+    function renderCatalogAdmin() {
+      const listEl = document.getElementById('catalog-admin-list');
+      listEl.innerHTML = products.map(prod => {
+        const sellPrice = getProductSellPrice(prod);
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex-1">
+              <input type="text" value="${prod.name}" onchange="editProductField('${prod.id}', 'name', this.value)" class="w-full text-sm font-bold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-cyan-500 focus:outline-none pb-0.5">
+              <span class="text-[11px] text-emerald-700 font-semibold">Precio sugerido al público: ${formatARS(sellPrice)}</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400">Costo ($)</label>
+                <input type="number" value="${prod.cost}" min="0" step="50" onchange="editProductField('${prod.id}', 'cost', this.value)" class="w-24 px-2 py-1 text-xs font-bold bg-white border border-slate-200 rounded-lg">
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400">Ganancia %</label>
+                <input type="number" value="${prod.margin}" min="0" onchange="editProductField('${prod.id}', 'margin', this.value)" class="w-16 px-2 py-1 text-xs font-bold bg-white border border-slate-200 rounded-lg">
+              </div>
+              <button onclick="deleteProduct('${prod.id}')" title="Eliminar producto" class="mt-3.5 p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const comboCheckboxesEl = document.getElementById('combo-builder-checkboxes');
+      comboCheckboxesEl.innerHTML = products.map(prod => `
+        <div class="flex items-center justify-between gap-2 text-xs bg-white p-2 rounded-lg border border-slate-200/80">
+          <label class="flex items-center gap-2 cursor-pointer flex-1 truncate">
+            <input type="checkbox" value="${prod.id}" class="combo-prod-check rounded text-pink-600 focus:ring-pink-500">
+            <span class="font-medium text-slate-700 truncate">${prod.name}</span>
+          </label>
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="text-[10px] text-slate-400">Cant:</span>
+            <input type="number" id="combo-qty-${prod.id}" value="1" min="1" max="500" class="w-12 px-1.5 py-0.5 text-center font-bold bg-slate-50 border border-slate-200 rounded">
+          </div>
+        </div>
+      `).join('');
+
+      const combosListEl = document.getElementById('combos-admin-list');
+      combosListEl.innerHTML = combos.map(combo => {
+        const metrics = getComboMetrics(combo);
+        const hasDiscount = combo.discountPct > 0;
+        return `
+          <div class="p-3.5 rounded-xl bg-pink-50/40 border border-pink-200/80 space-y-2.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <h4 class="text-xs font-extrabold text-slate-900 truncate">${combo.name}</h4>
+                  ${hasDiscount
+                    ? `<span class="shrink-0 text-[10px] font-bold bg-pink-600 text-white px-2 py-0.5 rounded-full">-${combo.discountPct}%</span>`
+                    : `<span class="shrink-0 text-[10px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">Sin desc.</span>`
+                  }
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1">${metrics.summaryText}</p>
+                <p class="text-xs font-bold text-pink-700 mt-1">Precio Final Combo: ${formatARS(metrics.finalSell)}</p>
+              </div>
+              <button onclick="deleteCombo('${combo.id}')" title="Eliminar combo" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+
+            <div class="pt-2 border-t border-pink-200/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" ${hasDiscount ? 'checked' : ''} onchange="toggleExistingComboDiscount('${combo.id}', this.checked)" class="w-3.5 h-3.5 rounded text-pink-600 focus:ring-pink-500 border-slate-300">
+                <span class="font-semibold text-slate-700">Con descuento</span>
+              </label>
+              ${hasDiscount ? `
+                <div class="flex items-center gap-1">
+                  <input type="number" value="${combo.discountPct}" min="1" max="80" onchange="updateExistingComboDiscount('${combo.id}', this.value)" class="w-14 px-1.5 py-0.5 text-center text-xs font-bold bg-white border border-pink-300 rounded-md focus:outline-none">
+                  <span class="text-[11px] font-bold text-pink-700">% OFF</span>
+                </div>
+              ` : `<span class="text-[11px] text-slate-400 italic">Precio suma normal</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleNewComboDiscount() {
+      const isEnabled = document.getElementById('new-combo-discount-toggle').checked;
+      const labelEl = document.getElementById('new-combo-discount-label');
+      const controlsEl = document.getElementById('new-combo-discount-controls');
+      const boxEl = document.getElementById('new-combo-discount-box');
+
+      if (isEnabled) {
+        labelEl.textContent = 'Sí (Con descuento)';
+        labelEl.className = 'text-[11px] font-extrabold text-pink-600';
+        controlsEl.classList.remove('hidden');
+        boxEl.classList.remove('bg-slate-50', 'border-slate-200/80');
+        boxEl.classList.add('bg-pink-50/40', 'border-pink-200');
+      } else {
+        labelEl.textContent = 'No (Precio lista)';
+        labelEl.className = 'text-[11px] font-bold text-slate-400';
+        controlsEl.classList.add('hidden');
+        boxEl.classList.add('bg-slate-50', 'border-slate-200/80');
+        boxEl.classList.remove('bg-pink-50/40', 'border-pink-200');
+      }
+    }
+
+    function setNewComboQuickDiscount(pct) {
+      document.getElementById('new-combo-discount').value = pct;
+      const toggle = document.getElementById('new-combo-discount-toggle');
+      if (!toggle.checked) {
+        toggle.checked = true;
+        toggleNewComboDiscount();
+      }
+    }
+
+    function toggleExistingComboDiscount(id, enabled) {
+      const combo = combos.find(c => c.id === id);
+      if (!combo) return;
+      combo.discountPct = enabled ? (combo._lastDiscount || 10) : 0;
+      renderCatalogAdmin();
+      renderBuilderCombos();
+      recalculateAll();
+      showToast(enabled ? `Descuento activado (${combo.discountPct}%)` : 'Combo configurado sin descuento', 'info');
+    }
+
+    function updateExistingComboDiscount(id, val) {
+      const combo = combos.find(c => c.id === id);
+      if (!combo) return;
+      const parsed = Math.max(0, Math.min(80, parseFloat(val) || 0));
+      combo.discountPct = parsed;
+      if (parsed > 0) combo._lastDiscount = parsed;
+      renderCatalogAdmin();
+      renderBuilderCombos();
+      recalculateAll();
+      showToast('Descuento del combo actualizado');
+    }
+
+    function handleAddCombo(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-combo-name').value.trim();
+      const hasDiscount = document.getElementById('new-combo-discount-toggle').checked;
+      const discountPct = hasDiscount ? (parseFloat(document.getElementById('new-combo-discount').value) || 0) : 0;
+      const checkedBoxes = document.querySelectorAll('.combo-prod-check:checked');
+
+      if (!name || checkedBoxes.length === 0) {
+        showToast('Seleccioná al menos un producto para el combo', 'warning');
+        return;
+      }
+
+      const items = [];
+      checkedBoxes.forEach(cb => {
+        const prodId = cb.value;
+        const qtyInput = document.getElementById(`combo-qty-${prodId}`);
+        const qty = Math.max(1, parseInt(qtyInput.value) || 1);
+        items.push({ productId: prodId, qty });
+        cb.checked = false;
+      });
+
+      combos.push({
+        id: 'c_' + Date.now(),
+        name,
+        discountPct,
+        items
+      });
+
+      document.getElementById('new-combo-name').value = '';
+      document.getElementById('new-combo-discount-toggle').checked = false;
+      toggleNewComboDiscount();
+      renderCatalogAdmin();
+      renderBuilderCombos();
+      recalculateAll();
+      showToast(discountPct > 0 ? `¡Combo creado con ${discountPct}% OFF!` : '¡Combo creado sin descuento!');
+    }
+
+    function editProductField(id, field, val) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      if (field === 'name') {
+        prod.name = val.trim() || prod.name;
+      } else if (field === 'cost') {
+        prod.cost = Math.max(0, parseFloat(val) || 0);
+      } else if (field === 'margin') {
+        prod.margin = Math.max(0, parseFloat(val) || 0);
+      }
+      renderCatalogAdmin();
+      renderBuilderProducts();
+      renderBuilderCombos();
+      recalculateAll();
+      showToast('Producto actualizado');
+    }
+
+    function handleAddProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-prod-name').value.trim();
+      const cost = parseFloat(document.getElementById('new-prod-cost').value) || 0;
+      const margin = parseFloat(document.getElementById('new-prod-margin').value) || 0;
+
+      if (!name) return;
+
+      const newProd = {
+        id: 'p_' + Date.now(),
+        name,
+        cost,
+        margin,
+        category: 'Personalizado'
+      };
+
+      products.push(newProd);
+      document.getElementById('new-prod-name').value = '';
+      document.getElementById('new-prod-cost').value = '';
+
+      renderCatalogAdmin();
+      renderBuilderProducts();
+      recalculateAll();
+      showToast('¡Producto agregado al catálogo!');
+    }
+
+    function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      delete currentQuote.productQuantities[id];
+      renderCatalogAdmin();
+      renderBuilderProducts();
+      renderBuilderCombos();
+      recalculateAll();
+      showToast('Producto eliminado', 'info');
+    }
+
+    function deleteCombo(id) {
+      combos = combos.filter(c => c.id !== id);
+      delete currentQuote.comboQuantities[id];
+      renderCatalogAdmin();
+      renderBuilderCombos();
+      recalculateAll();
+      showToast('Combo eliminado', 'info');
+    }
+
+    function resetDefaultCatalog() {
+      products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      combos = JSON.parse(JSON.stringify(DEFAULT_COMBOS));
+      currentQuote.productQuantities = {};
+      currentQuote.comboQuantities = {};
+      renderCatalogAdmin();
+      renderBuilderProducts();
+      renderBuilderCombos();
+      recalculateAll();
+      showToast('Catálogo inicial restaurado', 'info');
+    }
+
+    // =========================================================================
+    // 8. HISTORIAL RÁPIDO DE PRESUPUESTOS (VISTA 3)
+    // =========================================================================
+    function saveQuoteToHistory() {
+      const finalPriceText = document.getElementById('summary-final-price').textContent;
+      if (finalPriceText === '$0') {
+        showToast('Agregá al menos un ítem antes de guardar', 'warning');
+        return;
+      }
+
+      const entry = {
+        id: 'h_' + Date.now(),
+        date: new Date().toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        clientName: currentQuote.clientName.trim() || 'Cliente sin nombre',
+        totalText: finalPriceText,
+        whatsappText: document.getElementById('whatsapp-preview').value,
+        snapshot: JSON.parse(JSON.stringify(currentQuote))
+      };
+
+      historyList.unshift(entry);
+      if (historyList.length > 30) historyList.pop();
+      saveState();
+      renderHistory();
+      showToast('Presupuesto guardado en el historial');
+    }
+
+    function renderHistory() {
+      document.getElementById('history-badge').textContent = historyList.length;
+      const container = document.getElementById('history-list');
+
+      if (historyList.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200">
+            <p class="text-sm font-bold text-slate-600">Todavía no guardaste presupuestos</p>
+            <p class="text-xs text-slate-400 mt-1">Usá el botón "Guardar en Historial" debajo del mensaje de WhatsApp para conservar tus cotizaciones.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = historyList.map(item => `
+        <div class="studio-card rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-extrabold text-slate-900 truncate">${item.clientName}</span>
+              <span class="text-[11px] text-slate-400 shrink-0">${item.date}</span>
+            </div>
+            <div class="text-xl font-extrabold text-cyan-700 mb-2">${item.totalText}</div>
+            <pre class="text-[10px] font-mono bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 text-slate-600 max-h-28 overflow-hidden whitespace-pre-wrap">${item.whatsappText}</pre>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-slate-100">
+            <button onclick="loadQuoteFromHistory('${item.id}')" class="py-1.5 px-2.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-700 font-bold text-xs rounded-lg transition-colors">
+              Cargar y Editar
+            </button>
+            <button onclick="copyHistoryWsp('${item.id}')" class="py-1.5 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-colors">
+              Copiar WhatsApp
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadQuoteFromHistory(id) {
+      const found = historyList.find(h => h.id === id);
+      if (!found) return;
+      currentQuote = JSON.parse(JSON.stringify(found.snapshot));
+      syncDOMFromCurrentQuote();
+      renderBuilderProducts();
+      renderBuilderCombos();
+      recalculateAll();
+      switchTab('builder');
+      showToast('Presupuesto cargado para editar');
+    }
+
+    function copyHistoryWsp(id) {
+      const found = historyList.find(h => h.id === id);
+      if (!found) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(found.whatsappText).then(() => {
+          showToast('Mensaje copiado al portapapeles');
+        });
+      }
+    }
+
+    function clearHistory() {
+      historyList = [];
+      saveState();
+      renderHistory();
+      showToast('Historial vaciado', 'info');
+    }
+
+    // =========================================================================
+    // 9. INSTALACIÓN PWA EN CELULAR + DESCARGA HTML COMPATIBLE CON MÓVIL
+    // =========================================================================
+    let deferredInstallPrompt = null;
+    const INSTALLED_FLAG_KEY = 'sublisil_pwa_installed';
+
+    function hideInstallButtons() {
+      ['btn-install-mobile', 'btn-install-desktop'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+    }
+
+    function showInstallButtons() {
+      ['btn-install-mobile', 'btn-install-desktop'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = '';
+      });
+    }
+
+    function removeNetlifyBadge() {
+      document.querySelectorAll('#nl-badge-frame, iframe[title="Powered by Netlify"]').forEach(el => {
+        el.remove();
+      });
+    }
+
+    // Observar por si Netlify inyecta el badge después de cargar la página
+    if (typeof MutationObserver !== 'undefined') {
+      const badgeObserver = new MutationObserver(() => removeNetlifyBadge());
+      badgeObserver.observe(document.documentElement, { childList: true, subtree: true });
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => {
+          console.warn('Service Worker no registrado:', err);
+        });
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      try { localStorage.removeItem(INSTALLED_FLAG_KEY); } catch (_) {}
+      if (!isStandaloneApp()) {
+        showInstallButtons();
+      }
+      document.querySelectorAll('.install-btn-label').forEach(el => {
+        el.textContent = 'Instalar App';
+      });
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      try { localStorage.setItem(INSTALLED_FLAG_KEY, '1'); } catch (_) {}
+      hideInstallButtons();
+      showToast('¡SubliSil instalada en tu pantalla de inicio!');
+    });
+
+    function isStandaloneApp() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    async function checkIfAlreadyInstalled() {
+      if (isStandaloneApp()) {
+        try { localStorage.setItem(INSTALLED_FLAG_KEY, '1'); } catch (_) {}
+        hideInstallButtons();
+        return;
+      }
+
+      try {
+        if (localStorage.getItem(INSTALLED_FLAG_KEY) === '1') {
+          hideInstallButtons();
+          return;
+        }
+      } catch (_) {}
+
+      if ('getInstalledRelatedApps' in navigator) {
+        try {
+          const apps = await navigator.getInstalledRelatedApps();
+          if (apps && apps.length > 0) {
+            try { localStorage.setItem(INSTALLED_FLAG_KEY, '1'); } catch (_) {}
+            hideInstallButtons();
+          }
+        } catch (_) {}
+      }
+    }
+
+    function isInAppBrowser() {
+      const ua = navigator.userAgent || '';
+      return /FBAN|FBAV|Instagram|WhatsApp|Line|Snapchat|TikTok|wv\)/i.test(ua);
+    }
+
+    function isIOS() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    }
+
+    async function handleInstallOrDownloadClick() {
+      // 1. Si el navegador móvil soporta instalación PWA directa (Android Chrome / Edge / Samsung)
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') {
+            showToast('Instalando SubliSil en tu celular...');
+          }
+          deferredInstallPrompt = null;
+          return;
+        } catch (err) {
+          console.warn('Error en prompt PWA:', err);
+        }
+      }
+
+      // 2. Si no está disponible el prompt automático, mostrar guía clara según el celular + opción de descarga HTML
+      openInstallModal();
+    }
+
+    function openInstallModal() {
+      const modal = document.getElementById('install-modal');
+      const box = document.getElementById('install-modal-instructions');
+
+      if (isStandaloneApp()) {
+        box.innerHTML = `
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">
+            ¡Ya estás usando SubliSil instalada como app!
+          </div>
+          <p>Si querés guardar un respaldo con tus productos y precios actuales, tocá el botón de abajo para descargar una copia HTML.</p>
+        `;
+      } else if (isInAppBrowser()) {
+        box.innerHTML = `
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-semibold">
+            Estás abriendo la página desde un navegador interno (WhatsApp, Instagram o Facebook), que bloquea las descargas e instalaciones.
+          </div>
+          <ol class="list-decimal pl-5 space-y-1.5 font-medium text-slate-700">
+            <li>Tocá el menú de los <strong>3 puntitos (⋮)</strong> arriba a la derecha.</li>
+            <li>Elegí <strong>"Abrir en Chrome"</strong> (o <strong>"Abrir en Safari"</strong> en iPhone).</li>
+            <li>Desde ahí tocá <strong>Instalar App</strong> y se agregará a tu celular.</li>
+          </ol>
+        `;
+      } else if (isIOS()) {
+        box.innerHTML = `
+          <p class="font-semibold text-slate-800">En iPhone / iPad instalala en 2 pasos desde Safari:</p>
+          <ol class="list-decimal pl-5 space-y-1.5 font-medium text-slate-700">
+            <li>Tocá el botón <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba) en la barra inferior.</li>
+            <li>Deslizá hacia abajo y tocá <strong>"Agregar a inicio"</strong>.</li>
+          </ol>
+          <p class="text-[11px] text-slate-500">Quedará con el ícono de SubliSil en tu pantalla principal y funcionará a pantalla completa.</p>
+        `;
+      } else {
+        box.innerHTML = `
+          <p class="font-semibold text-slate-800">Para instalarla como app en tu celular (Android):</p>
+          <ol class="list-decimal pl-5 space-y-1.5 font-medium text-slate-700">
+            <li>Tocá el menú de <strong>3 puntitos (⋮)</strong> arriba a la derecha en Chrome.</li>
+            <li>Elegí <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</li>
+          </ol>
+          <p class="text-[11px] text-slate-500">También podés descargar una copia en archivo <code>.html</code> con el botón de abajo.</p>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeInstallModal() {
+      document.getElementById('install-modal').classList.add('hidden');
+    }
+
+    async function downloadStandaloneApp() {
+      try {
+        const clonedDoc = document.documentElement.cloneNode(true);
+
+        // Limpiar scripts/iframes inyectados por Netlify u otros hosts
+        clonedDoc.querySelectorAll('iframe#nl-badge-frame, script[src*="/.netlify/"]').forEach(el => el.remove());
+
+        // Asegurar que el modal quede cerrado en la copia descargada
+        const clonedModal = clonedDoc.querySelector('#install-modal');
+        if (clonedModal) clonedModal.classList.add('hidden');
+
+        // Incrustar los productos y combos actuales como valores por defecto
+        const scripts = clonedDoc.querySelectorAll('script');
+        scripts.forEach(sc => {
+          if (sc.textContent && sc.textContent.includes('const DEFAULT_PRODUCTS =')) {
+            sc.textContent = sc.textContent
+              .replace(
+                /const DEFAULT_PRODUCTS = \[[\s\S]*?\];/,
+                `const DEFAULT_PRODUCTS = ${JSON.stringify(products, null, 2)};`
+              )
+              .replace(
+                /const DEFAULT_COMBOS = \[[\s\S]*?\];/,
+                `const DEFAULT_COMBOS = ${JSON.stringify(combos, null, 2)};`
+              );
+          }
+        });
+
+        const htmlContent = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+        const fileName = 'SubliSil-Presupuestador.html';
+
+        // En celulares compatibles con Web Share API para archivos, abrir hoja de compartir/guardar
+        if (navigator.canShare && typeof File !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+          const file = new File([htmlContent], fileName, { type: 'text/html' });
+          if (navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], title: 'SubliSil Presupuestador' });
+              closeInstallModal();
+              showToast('¡Archivo listo para guardar!');
+              return;
+            } catch (shareErr) {
+              if (shareErr && shareErr.name === 'AbortError') return;
+            }
+          }
+        }
+
+        // Fallback estándar compatible con móvil (application/octet-stream fuerza descarga y delay de 60s evita corte)
+        const blob = new Blob([htmlContent], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+        closeInstallModal();
+        showToast('¡Archivo SubliSil-Presupuestador.html descargado!');
+      } catch (err) {
+        console.error('Error al descargar la app:', err);
+        showToast('No se pudo generar la descarga. Abrí la web en Chrome o Safari.', 'warning');
+      }
+    }
+
+    function scrollToSummary() {
+      const target = document.getElementById('mobile-summary-anchor');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function switchTab(tabName) {
+      const views = ['builder', 'catalog', 'history'];
+      views.forEach(v => {
+        const viewEl = document.getElementById(`view-${v}`);
+        const tabEl = document.getElementById(`tab-${v}`);
+        if (v === tabName) {
+          viewEl.classList.remove('hidden');
+          tabEl.className = 'py-2 sm:py-1.5 px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm font-bold sm:font-semibold transition-all bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5';
+        } else {
+          viewEl.classList.add('hidden');
+          tabEl.className = 'py-2 sm:py-1.5 px-2.5 sm:px-3 rounded-lg text-xs sm:text-sm font-bold sm:font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5';
+        }
+      });
+
+      const mobileBar = document.getElementById('mobile-sticky-bar');
+      if (mobileBar) {
+        if (tabName === 'builder') {
+          mobileBar.classList.remove('hidden');
+        } else {
+          mobileBar.classList.add('hidden');
+        }
+      }
+    }
+
+    function syncDOMFromCurrentQuote() {
+      document.getElementById('quote-client').value = currentQuote.clientName || '';
+      document.getElementById('quote-validity').value = currentQuote.validity || '15 días';
+      currentQuote.discountEnabled = Boolean(currentQuote.discountEnabled);
+      document.getElementById('extra-discount-pct').value = currentQuote.extraDiscountPct !== undefined ? currentQuote.extraDiscountPct : 10;
+      document.getElementById('extra-packaging').value = currentQuote.extraPackaging || 0;
+      document.getElementById('extra-shipping').value = currentQuote.extraShipping || 0;
+      document.getElementById('include-deposit').checked = currentQuote.includeDeposit !== false;
+      document.getElementById('deposit-pct').value = currentQuote.depositPct || 50;
+      updateDiscountUIState();
+    }
+
+    window.onload = function () {
+      removeNetlifyBadge();
+      checkIfAlreadyInstalled();
+      loadState();
+      syncDOMFromCurrentQuote();
+      renderBuilderCombos();
+      renderBuilderProducts();
+      renderCatalogAdmin();
+      renderHistory();
+      recalculateAll();
+    };
+  </script>
+</body>
+</html>
